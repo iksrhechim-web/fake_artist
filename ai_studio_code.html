@@ -1,0 +1,2022 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A Fake Artist Goes to New York — Classroom Edition</title>
+  <style>
+    :root {
+      --bg-app: #070b14;
+      --bg-surface: #0f1624;
+      --bg-elevated: #161f33;
+      --bg-canvas: #090e1a;
+      --border-subtle: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.18);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-primary: #38bdf8;
+      --accent-danger: #ff3366;
+      --accent-success: #10b981;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top Navigation Bar */
+    .navbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.85rem 1.5rem;
+      background: rgba(15, 22, 36, 0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #00f5d4, #ff2e93);
+      box-shadow: 0 0 12px rgba(0, 245, 212, 0.6);
+    }
+
+    .brand-title {
+      font-weight: 800;
+      font-size: 1rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .brand-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 500;
+      margin-left: 0.25rem;
+    }
+
+    .nav-tabs {
+      display: flex;
+      background: var(--bg-app);
+      padding: 4px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      gap: 4px;
+    }
+
+    .nav-tab {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      padding: 0.5rem 1.15rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: all 0.2s ease;
+    }
+
+    .nav-tab:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .nav-tab.active {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4), inset 0 0 0 1px var(--border-strong);
+    }
+
+    .live-pill {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-success);
+      box-shadow: 0 0 8px var(--accent-success);
+    }
+
+    .live-pill.hidden {
+      display: none;
+    }
+
+    /* Main Containers */
+    .view {
+      display: none;
+      flex: 1;
+      padding: 1.5rem;
+      max-width: 1380px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .view.active {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    /* Shared UI Components */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.25rem;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .card-subtitle {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      margin-top: 0.15rem;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 0.65rem 1.2rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      transition: all 0.18s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      background: #1e2942;
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #00c4a7, #0284c7);
+      border: none;
+      color: #041019;
+      font-weight: 700;
+      box-shadow: 0 4px 18px rgba(0, 196, 167, 0.25);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, #00f5d4, #38bdf8);
+      box-shadow: 0 6px 22px rgba(0, 245, 212, 0.35);
+    }
+
+    .btn-danger {
+      background: rgba(255, 51, 102, 0.14);
+      border-color: rgba(255, 51, 102, 0.4);
+      color: #ff6b8f;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: rgba(255, 51, 102, 0.24);
+    }
+
+    .btn-lg {
+      padding: 0.85rem 1.75rem;
+      font-size: 1rem;
+      border-radius: var(--radius-md);
+    }
+
+    /* TEACHER INTERFACE */
+    .teacher-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 900px) {
+      .teacher-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .roster-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .roster-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      background: var(--bg-app);
+      border: 1px solid var(--border-subtle);
+      padding: 0.5rem 0.75rem;
+      border-radius: var(--radius-md);
+      transition: border-color 0.2s;
+    }
+
+    .roster-item:focus-within {
+      border-color: var(--player-color, var(--accent-primary));
+    }
+
+    .color-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: #060911;
+      box-shadow: 0 0 12px var(--player-glow, transparent);
+    }
+
+    .input-field {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 500;
+      outline: none;
+      padding: 0.35rem 0;
+    }
+
+    .input-box {
+      width: 100%;
+      background: var(--bg-app);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 1rem;
+      padding: 0.75rem 1rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .input-box:focus {
+      border-color: var(--accent-primary);
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .form-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .input-with-toggle {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-with-toggle .input-box {
+      padding-right: 4.5rem;
+    }
+
+    .toggle-visibility-btn {
+      position: absolute;
+      right: 0.5rem;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.3rem 0.6rem;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .setup-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      margin-top: 1.5rem;
+    }
+
+    .error-banner {
+      background: rgba(255, 51, 102, 0.12);
+      border: 1px solid rgba(255, 51, 102, 0.35);
+      color: #ff7a9c;
+      padding: 0.65rem 1rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.875rem;
+      font-weight: 500;
+      display: none;
+    }
+
+    .error-banner.visible {
+      display: block;
+    }
+
+    /* Secret Role Cards */
+    .roles-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 1rem;
+    }
+
+    @media (max-width: 1100px) {
+      .roles-grid {
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      }
+    }
+
+    .role-card {
+      background: var(--bg-app);
+      border: 1px solid var(--border-subtle);
+      border-top: 3px solid var(--player-color);
+      border-radius: var(--radius-md);
+      padding: 1.15rem;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 175px;
+      transition: all 0.2s ease;
+      user-select: none;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .role-card:hover {
+      border-color: var(--player-color);
+      transform: translateY(-2px);
+      background: #0c1322;
+    }
+
+    .role-card-head {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .role-card-name {
+      font-weight: 700;
+      font-size: 0.95rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .role-card-body {
+      margin: 1rem 0;
+      text-align: center;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+    }
+
+    .role-hidden-hint {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      border: 1px dashed var(--border-strong);
+      padding: 0.85rem 0.75rem;
+      border-radius: var(--radius-sm);
+      width: 100%;
+    }
+
+    .role-badge-artist {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #00f5d4;
+      background: rgba(0, 245, 212, 0.12);
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+    }
+
+    .role-badge-impostor {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #ff4d79;
+      background: rgba(255, 77, 121, 0.15);
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+    }
+
+    .role-prompt-text {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    .role-prompt-highlight {
+      display: block;
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-top: 0.2rem;
+    }
+
+    .role-card-foot {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .teacher-launch-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-top: 1.25rem;
+      margin-top: 1.25rem;
+      border-top: 1px solid var(--border-subtle);
+      flex-wrap: wrap;
+    }
+
+    /* GLOBAL INTERFACE */
+    .empty-game-state {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 1rem;
+      padding: 3rem 1.5rem;
+      background: var(--bg-surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+    }
+
+    .global-hud {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 1rem;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 0.9rem 1.4rem;
+    }
+
+    @media (max-width: 820px) {
+      .global-hud {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+      .hud-left, .hud-right {
+        justify-content: center !important;
+      }
+    }
+
+    .hud-left {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .round-pill {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+    }
+
+    .hud-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.2rem;
+    }
+
+    .turn-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .active-player-banner {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 1.25rem;
+      font-weight: 800;
+    }
+
+    .active-player-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+    }
+
+    .hud-right {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 0.85rem;
+    }
+
+    .timer-display {
+      font-family: var(--font-mono);
+      font-size: 1.75rem;
+      font-weight: 800;
+      padding: 0.25rem 0.85rem;
+      background: var(--bg-app);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      min-width: 98px;
+      text-align: center;
+      transition: all 0.2s;
+    }
+
+    .timer-display.warning {
+      color: #ff4d79;
+      border-color: rgba(255, 77, 121, 0.6);
+      box-shadow: 0 0 18px rgba(255, 77, 121, 0.25);
+      animation: pulse 0.9s infinite ease-in-out;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+
+    /* Turn Order Strip */
+    .turn-strip {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0.6rem;
+    }
+
+    .turn-chip {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.45rem 0.7rem;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      opacity: 0.55;
+      transition: all 0.2s;
+      overflow: hidden;
+    }
+
+    .turn-chip.done {
+      opacity: 0.85;
+    }
+
+    .turn-chip.current {
+      opacity: 1;
+      color: var(--text-primary);
+      background: var(--bg-elevated);
+      border-color: var(--player-color);
+      box-shadow: 0 0 14px -4px var(--player-color);
+    }
+
+    .turn-chip-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .turn-chip-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Whiteboard Workspace */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+      align-items: start;
+    }
+
+    .workspace-grid.with-voting {
+      grid-template-columns: minmax(0, 1.45fr) minmax(320px, 0.85fr);
+    }
+
+    @media (max-width: 1024px) {
+      .workspace-grid.with-voting {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .board-container {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .tool-group {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .tool-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-right: 0.25rem;
+    }
+
+    .brush-btn {
+      appearance: none;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-app);
+      color: var(--text-secondary);
+      padding: 0.4rem 0.75rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      transition: all 0.15s;
+    }
+
+    .brush-btn:hover {
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .brush-btn.active {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border-color: var(--accent-primary);
+    }
+
+    .brush-dot {
+      border-radius: 50%;
+      background: currentColor;
+      display: inline-block;
+    }
+
+    .locked-color-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.38rem 0.75rem;
+      background: var(--bg-app);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .stroke-status {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      padding: 0.35rem 0.75rem;
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .stroke-status.done {
+      color: #00f5d4;
+      background: rgba(0, 245, 212, 0.1);
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: var(--bg-canvas);
+      background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+      background-size: 24px 24px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      overflow: hidden;
+    }
+
+    canvas#whiteboard {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    canvas#whiteboard.locked {
+      cursor: not-allowed;
+    }
+
+    .bottom-action-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-top: 0.25rem;
+      flex-wrap: wrap;
+    }
+
+    /* VOTING PANEL */
+    .voting-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .voting-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .vote-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.75rem 0.9rem;
+      background: var(--bg-app);
+      border: 1px solid var(--border-subtle);
+      border-left: 4px solid var(--player-color);
+      border-radius: var(--radius-md);
+      transition: all 0.18s;
+    }
+
+    .vote-card-left {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      min-width: 0;
+    }
+
+    .vote-card-name {
+      font-weight: 700;
+      font-size: 0.95rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .vote-card-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-shrink: 0;
+    }
+
+    .vote-count-badge {
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 0.95rem;
+      min-width: 28px;
+      text-align: center;
+    }
+
+    .vote-cast-btn {
+      padding: 0.42rem 0.85rem;
+      font-size: 0.82rem;
+    }
+
+    .vote-minus-btn {
+      padding: 0.42rem 0.6rem;
+      font-size: 0.82rem;
+    }
+
+    .vote-progress {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      padding-top: 0.5rem;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    /* RESULTS OVERLAY / PANEL */
+    .results-panel {
+      background: linear-gradient(180deg, #131c31 0%, #0b1120 100%);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      animation: fadeSlideUp 0.35s ease-out;
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .result-verdict {
+      text-align: center;
+      padding: 1rem;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .verdict-tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      margin-bottom: 0.5rem;
+    }
+
+    .verdict-tag.artists-win {
+      background: rgba(0, 245, 212, 0.15);
+      color: #00f5d4;
+    }
+
+    .verdict-tag.impostor-wins {
+      background: rgba(255, 51, 102, 0.18);
+      color: #ff5c85;
+    }
+
+    .verdict-headline {
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .reveal-boxes {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+
+    .reveal-box {
+      background: var(--bg-app);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 0.9rem;
+    }
+
+    .reveal-box-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-bottom: 0.3rem;
+    }
+
+    .reveal-box-value {
+      font-size: 1.1rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <!-- TOP NAVIGATION BAR -->
+  <header class="navbar">
+    <div class="brand">
+      <div class="brand-dot"></div>
+      <div>
+        <span class="brand-title">Fake Artist</span>
+        <span class="brand-sub">Classroom Edition</span>
+      </div>
+    </div>
+
+    <nav class="nav-tabs" aria-label="Primary Views">
+      <button id="tab-teacher" class="nav-tab active" type="button">
+        Teacher Interface
+      </button>
+      <button id="tab-global" class="nav-tab" type="button">
+        <span id="global-live-dot" class="live-pill hidden"></span>
+        Global Interface (Whiteboard &amp; Voting)
+      </button>
+    </nav>
+  </header>
+
+  <!-- TAB 1: TEACHER INTERFACE -->
+  <main id="view-teacher" class="view active">
+    <div class="teacher-grid">
+      <!-- Player Roster Card -->
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">1. Student Roster (5 Players)</h2>
+            <p class="card-subtitle">Each student is automatically locked to a high-contrast neon color.</p>
+          </div>
+        </div>
+        <div id="roster-list" class="roster-list"></div>
+      </section>
+
+      <!-- Game Setup Card -->
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">2. Round Setup</h2>
+            <p class="card-subtitle">Enter the secret prompt before assigning roles.</p>
+          </div>
+          <button id="btn-sample-prompt" class="btn" type="button" style="font-size:0.8rem; padding:0.4rem 0.75rem;">
+            Random Sample
+          </button>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="input-secret-word">
+            <span>Secret Word (shown to 4 Artists)</span>
+          </label>
+          <div class="input-with-toggle">
+            <input id="input-secret-word" class="input-box" type="text" placeholder="e.g., Submarine" autocomplete="off" />
+            <button id="toggle-word-vis" class="toggle-visibility-btn" type="button">Hide</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="input-category">
+            <span>Category (shown to the 1 Impostor)</span>
+          </label>
+          <div class="input-with-toggle">
+            <input id="input-category" class="input-box" type="text" placeholder="e.g., Transportation" autocomplete="off" />
+            <button id="toggle-cat-vis" class="toggle-visibility-btn" type="button">Hide</button>
+          </div>
+        </div>
+
+        <div id="teacher-error" class="error-banner"></div>
+
+        <div class="setup-actions">
+          <button id="btn-assign-roles" class="btn btn-primary btn-lg" type="button">
+            Start New Game &amp; Assign Roles
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <!-- Secret Role Reveal Cards -->
+    <section id="role-reveal-section" class="card hidden">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">3. Secret Role Reveal Cards</h2>
+          <p class="card-subtitle">Click a student's card to privately reveal their prompt, then click again to hide it.</p>
+        </div>
+        <button id="btn-hide-all-roles" class="btn" type="button">Hide All Cards</button>
+      </div>
+
+      <div id="roles-grid" class="roles-grid"></div>
+
+      <div class="teacher-launch-bar">
+        <span style="color: var(--text-secondary); font-size: 0.9rem;">
+          Roles are locked in! Ready to project the shared canvas?
+        </span>
+        <button id="btn-go-global" class="btn btn-primary btn-lg" type="button">
+          Open Global Whiteboard &amp; Begin Drawing &rarr;
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- TAB 2: GLOBAL INTERFACE (WHITEBOARD & VOTING) -->
+  <main id="view-global" class="view">
+    <!-- Empty State if no game started -->
+    <div id="global-empty" class="empty-game-state">
+      <h2 style="font-size:1.4rem; font-weight:800;">No Active Game Yet</h2>
+      <p style="color:var(--text-secondary); max-width:460px;">
+        Set up the Secret Word, Category, and assign roles in the <strong>Teacher Interface</strong> first before starting the shared drawing phase.
+      </p>
+      <button id="btn-back-to-teacher" class="btn btn-primary" type="button">
+        &larr; Go to Teacher Interface
+      </button>
+    </div>
+
+    <!-- Active Global Game UI -->
+    <div id="global-active" class="hidden" style="display:flex; flex-direction:column; gap:1rem;">
+      <!-- Top HUD (Strict Privacy: NEVER shows Secret Word or Category during drawing/voting) -->
+      <section class="global-hud">
+        <div class="hud-left">
+          <span id="hud-round-pill" class="round-pill">Round 1 of 2</span>
+          <span id="hud-phase-label" style="font-size:0.85rem; color:var(--text-secondary); font-weight:600;">Drawing Phase</span>
+        </div>
+
+        <div class="hud-center">
+          <span id="hud-turn-caption" class="turn-label">Active Artist</span>
+          <div id="hud-active-player" class="active-player-banner">
+            <span id="hud-player-dot" class="active-player-dot"></span>
+            <span id="hud-player-name">Student 1</span>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <button id="btn-pause-timer" class="btn" type="button" style="padding:0.45rem 0.8rem; font-size:0.8rem;">
+            Pause
+          </button>
+          <div id="hud-timer" class="timer-display">0:30</div>
+        </div>
+      </section>
+
+      <!-- Turn Order Strip -->
+      <section id="turn-strip" class="turn-strip"></section>
+
+      <!-- Main Workspace (Canvas + Optional Voting/Results Side Panel) -->
+      <section id="workspace-grid" class="workspace-grid">
+        <!-- Shared Canvas Container -->
+        <div class="board-container">
+          <div id="drawing-toolbar" class="toolbar">
+            <div class="tool-group">
+              <span class="tool-label">Brush</span>
+              <button class="brush-btn" data-size="4" type="button">
+                <span class="brush-dot" style="width:5px; height:5px;"></span> Thin
+              </button>
+              <button class="brush-btn active" data-size="10" type="button">
+                <span class="brush-dot" style="width:9px; height:9px;"></span> Medium
+              </button>
+              <button class="brush-btn" data-size="20" type="button">
+                <span class="brush-dot" style="width:14px; height:14px;"></span> Thick
+              </button>
+
+              <div class="locked-color-indicator" title="Color is automatically locked to the active student">
+                <span id="toolbar-color-dot" class="active-player-dot" style="width:11px; height:11px;"></span>
+                <span id="toolbar-color-label">Color Locked</span>
+              </div>
+            </div>
+
+            <div class="tool-group">
+              <span id="stroke-status" class="stroke-status">Draw 1 continuous line</span>
+              <button id="btn-undo-stroke" class="btn" type="button" disabled style="padding:0.42rem 0.85rem; font-size:0.82rem;">
+                Undo Current Stroke
+              </button>
+            </div>
+          </div>
+
+          <div class="canvas-wrapper">
+            <canvas id="whiteboard" width="1600" height="900"></canvas>
+          </div>
+
+          <div id="drawing-bottom-bar" class="bottom-action-bar">
+            <span style="font-size:0.85rem; color:var(--text-secondary);">
+              Rule: Each turn allows <strong>1 single continuous stroke</strong>. Lifting your pen locks the line.
+            </span>
+            <button id="btn-end-turn" class="btn btn-primary btn-lg" type="button">
+              End Turn &rarr;
+            </button>
+          </div>
+        </div>
+
+        <!-- Voting Panel (Shown at End of Round 2) -->
+        <aside id="voting-panel" class="voting-panel hidden">
+          <div>
+            <h2 class="card-title">Who is the Impostor?</h2>
+            <p class="card-subtitle">Inspect the strokes on the board and cast 5 class votes.</p>
+          </div>
+
+          <div id="voting-list" class="voting-list"></div>
+
+          <div class="vote-progress">
+            <span id="votes-cast-label">Votes Cast: <strong>0 / 5</strong></span>
+            <button id="btn-reveal-now" class="btn btn-primary" type="button" style="padding:0.45rem 0.9rem; font-size:0.82rem;">
+              Reveal Results Now
+            </button>
+          </div>
+        </aside>
+
+        <!-- Dramatic Results Screen (Shown after Voting Ends) -->
+        <aside id="results-panel" class="results-panel hidden">
+          <div class="result-verdict">
+            <span id="verdict-tag" class="verdict-tag">Result</span>
+            <h2 id="verdict-headline" class="verdict-headline">Artists Win!</h2>
+            <p id="verdict-subtext" style="font-size:0.9rem; color:var(--text-secondary); margin-top:0.35rem;"></p>
+          </div>
+
+          <div class="reveal-boxes">
+            <div class="reveal-box">
+              <div class="reveal-box-label">Class Accused</div>
+              <div id="reveal-accused" class="reveal-box-value">—</div>
+            </div>
+            <div class="reveal-box">
+              <div class="reveal-box-label">Actual Impostor</div>
+              <div id="reveal-impostor" class="reveal-box-value">—</div>
+            </div>
+            <div class="reveal-box">
+              <div class="reveal-box-label">Secret Word</div>
+              <div id="reveal-word" class="reveal-box-value" style="color:#00f5d4;">—</div>
+            </div>
+            <div class="reveal-box">
+              <div class="reveal-box-label">Category</div>
+              <div id="reveal-category" class="reveal-box-value" style="color:#ffb703;">—</div>
+            </div>
+          </div>
+
+          <button id="btn-play-again" class="btn btn-primary btn-lg" type="button" style="width:100%;">
+            Play Again (Return to Teacher Setup)
+          </button>
+        </aside>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      // Distinct vibrant neon colors for the 5 students
+      const PLAYER_PALETTE = [
+        { color: '#00F5D4', glow: 'rgba(0, 245, 212, 0.45)', label: 'Neon Cyan' },
+        { color: '#FF2E93', glow: 'rgba(255, 46, 147, 0.45)', label: 'Neon Magenta' },
+        { color: '#B8FF00', glow: 'rgba(184, 255, 0, 0.45)', label: 'Electric Lime' },
+        { color: '#FFB703', glow: 'rgba(255, 183, 3, 0.45)', label: 'Solar Amber' },
+        { color: '#B57BFF', glow: 'rgba(181, 123, 255, 0.45)', label: 'Neon Violet' }
+      ];
+
+      const SAMPLE_PROMPTS = [
+        { word: 'Submarine', category: 'Transportation' },
+        { word: 'Flamingo', category: 'Animals' },
+        { word: 'Volcano', category: 'Nature' },
+        { word: 'Astronaut', category: 'Occupations' },
+        { word: 'Espresso Machine', category: 'Kitchen Appliances' },
+        { word: 'Roller Coaster', category: 'Amusement Park' },
+        { word: 'Lighthouse', category: 'Buildings' },
+        { word: 'Saxophone', category: 'Musical Instruments' }
+      ];
+
+      // Application State
+      const state = {
+        activeTab: 'teacher', // 'teacher' | 'global'
+        phase: 'setup',       // 'setup' | 'drawing' | 'voting' | 'results'
+        players: PLAYER_PALETTE.map((p, idx) => ({
+          id: idx,
+          name: `Student ${idx + 1}`,
+          color: p.color,
+          glow: p.glow,
+          colorName: p.label,
+          revealed: false
+        })),
+        secretWord: '',
+        category: '',
+        impostorIndex: null,
+
+        // Drawing Flow
+        round: 1,             // 1 or 2
+        turnIndex: 0,         // 0..4
+        brushSize: 10,        // 4 | 10 | 20
+        committedStrokes: [], // Array of completed strokes
+        currentStroke: null,  // Active turn's single stroke
+        hasDrawnThisTurn: false,
+        isPointerDown: false,
+
+        // Timer
+        timerSeconds: 30,
+        timerPaused: false,
+        timerInterval: null,
+
+        // Voting
+        votes: [0, 0, 0, 0, 0]
+      };
+
+      // DOM References
+      const els = {
+        tabTeacher: document.getElementById('tab-teacher'),
+        tabGlobal: document.getElementById('tab-global'),
+        globalLiveDot: document.getElementById('global-live-dot'),
+        viewTeacher: document.getElementById('view-teacher'),
+        viewGlobal: document.getElementById('view-global'),
+
+        rosterList: document.getElementById('roster-list'),
+        inputWord: document.getElementById('input-secret-word'),
+        inputCategory: document.getElementById('input-category'),
+        toggleWordVis: document.getElementById('toggle-word-vis'),
+        toggleCatVis: document.getElementById('toggle-cat-vis'),
+        btnSamplePrompt: document.getElementById('btn-sample-prompt'),
+        teacherError: document.getElementById('teacher-error'),
+        btnAssignRoles: document.getElementById('btn-assign-roles'),
+
+        roleRevealSection: document.getElementById('role-reveal-section'),
+        rolesGrid: document.getElementById('roles-grid'),
+        btnHideAllRoles: document.getElementById('btn-hide-all-roles'),
+        btnGoGlobal: document.getElementById('btn-go-global'),
+
+        globalEmpty: document.getElementById('global-empty'),
+        globalActive: document.getElementById('global-active'),
+        btnBackToTeacher: document.getElementById('btn-back-to-teacher'),
+
+        hudRoundPill: document.getElementById('hud-round-pill'),
+        hudPhaseLabel: document.getElementById('hud-phase-label'),
+        hudTurnCaption: document.getElementById('hud-turn-caption'),
+        hudPlayerDot: document.getElementById('hud-player-dot'),
+        hudPlayerName: document.getElementById('hud-player-name'),
+        btnPauseTimer: document.getElementById('btn-pause-timer'),
+        hudTimer: document.getElementById('hud-timer'),
+        turnStrip: document.getElementById('turn-strip'),
+
+        workspaceGrid: document.getElementById('workspace-grid'),
+        drawingToolbar: document.getElementById('drawing-toolbar'),
+        drawingBottomBar: document.getElementById('drawing-bottom-bar'),
+        brushBtns: document.querySelectorAll('.brush-btn'),
+        toolbarColorDot: document.getElementById('toolbar-color-dot'),
+        toolbarColorLabel: document.getElementById('toolbar-color-label'),
+        strokeStatus: document.getElementById('stroke-status'),
+        btnUndoStroke: document.getElementById('btn-undo-stroke'),
+        btnEndTurn: document.getElementById('btn-end-turn'),
+
+        canvas: document.getElementById('whiteboard'),
+        votingPanel: document.getElementById('voting-panel'),
+        votingList: document.getElementById('voting-list'),
+        votesCastLabel: document.getElementById('votes-cast-label'),
+        btnRevealNow: document.getElementById('btn-reveal-now'),
+
+        resultsPanel: document.getElementById('results-panel'),
+        verdictTag: document.getElementById('verdict-tag'),
+        verdictHeadline: document.getElementById('verdict-headline'),
+        verdictSubtext: document.getElementById('verdict-subtext'),
+        revealAccused: document.getElementById('reveal-accused'),
+        revealImpostor: document.getElementById('reveal-impostor'),
+        revealWord: document.getElementById('reveal-word'),
+        revealCategory: document.getElementById('reveal-category'),
+        btnPlayAgain: document.getElementById('btn-play-again')
+      };
+
+      const ctx = els.canvas.getContext('2d');
+
+      // Utility: Escape HTML for safe rendering
+      function escapeHtml(str) {
+        const div = document.createElement('div');
+        div.textContent = str;
+        return div.innerHTML;
+      }
+
+      // Utility: Format seconds as 0:SS
+      function formatTime(sec) {
+        const s = Math.max(0, sec);
+        return `0:${s < 10 ? '0' : ''}${s}`;
+      }
+
+      // Switch between Teacher and Global Tabs
+      function switchTab(tab) {
+        state.activeTab = tab;
+        els.tabTeacher.classList.toggle('active', tab === 'teacher');
+        els.tabGlobal.classList.toggle('active', tab === 'global');
+        els.viewTeacher.classList.toggle('active', tab === 'teacher');
+        els.viewGlobal.classList.toggle('active', tab === 'global');
+
+        // Automatically pause timer if teacher goes back to check a role card,
+        // and resume when returning to Global Interface (unless manually paused? No, auto-resume cleanly).
+        if (tab === 'teacher') {
+          stopTimerInterval();
+        } else {
+          renderGlobalView();
+          if ((state.phase === 'drawing' || state.phase === 'voting') && !state.timerPaused) {
+            startTimerInterval();
+          }
+        }
+      }
+
+      // Render Teacher Roster Inputs
+      function renderRoster() {
+        els.rosterList.innerHTML = '';
+        state.players.forEach((player, idx) => {
+          const row = document.createElement('div');
+          row.className = 'roster-item';
+          row.style.setProperty('--player-color', player.color);
+          row.style.setProperty('--player-glow', player.glow);
+
+          row.innerHTML = `
+            <div class="color-badge" style="background:${player.color}; box-shadow: 0 0 12px ${player.glow};">
+              P${idx + 1}
+            </div>
+            <input
+              type="text"
+              class="input-field"
+              value="${escapeHtml(player.name)}"
+              placeholder="Student ${idx + 1}"
+              maxlength="24"
+              aria-label="Student ${idx + 1} Name"
+            />
+          `;
+
+          const input = row.querySelector('input');
+          input.addEventListener('input', (e) => {
+            const val = e.target.value.trim();
+            player.name = val || `Student ${idx + 1}`;
+            if (state.phase !== 'setup') {
+              renderRoleCards();
+              renderGlobalHUD();
+              renderTurnStrip();
+              if (state.phase === 'voting') renderVotingList();
+            }
+          });
+
+          input.addEventListener('blur', (e) => {
+            if (!e.target.value.trim()) {
+              e.target.value = `Student ${idx + 1}`;
+              player.name = `Student ${idx + 1}`;
+            }
+          });
+
+          els.rosterList.appendChild(row);
+        });
+      }
+
+      // Render Teacher Secret Role Reveal Cards
+      function renderRoleCards() {
+        els.rolesGrid.innerHTML = '';
+        state.players.forEach((player, idx) => {
+          const isImpostor = idx === state.impostorIndex;
+          const card = document.createElement('div');
+          card.className = 'role-card';
+          card.style.setProperty('--player-color', player.color);
+          card.setAttribute('role', 'button');
+          card.setAttribute('tabindex', '0');
+
+          let bodyHtml = '';
+          if (!player.revealed) {
+            bodyHtml = `
+              <div class="role-hidden-hint">
+                Click to secretly reveal<br><strong>${escapeHtml(player.name)}</strong>'s role
+              </div>
+            `;
+          } else if (isImpostor) {
+            bodyHtml = `
+              <span class="role-badge-impostor">Impostor</span>
+              <div class="role-prompt-text">
+                You are the IMPOSTOR.
+                <span class="role-prompt-highlight" style="color:#ffb703;">Category: ${escapeHtml(state.category)}</span>
+              </div>
+            `;
+          } else {
+            bodyHtml = `
+              <span class="role-badge-artist">Artist</span>
+              <div class="role-prompt-text">
+                You are an Artist.
+                <span class="role-prompt-highlight" style="color:#00f5d4;">Secret Word: ${escapeHtml(state.secretWord)}</span>
+              </div>
+            `;
+          }
+
+          card.innerHTML = `
+            <div class="role-card-head">
+              <div class="color-badge" style="background:${player.color}; width:22px; height:22px; font-size:0.7rem;">
+                ${idx + 1}
+              </div>
+              <span class="role-card-name">${escapeHtml(player.name)}</span>
+            </div>
+            <div class="role-card-body">${bodyHtml}</div>
+            <div class="role-card-foot">${player.revealed ? 'Click to hide' : 'Tap to reveal'}</div>
+          `;
+
+          const toggleReveal = () => {
+            player.revealed = !player.revealed;
+            renderRoleCards();
+          };
+
+          card.addEventListener('click', toggleReveal);
+          card.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              toggleReveal();
+            }
+          });
+
+          els.rolesGrid.appendChild(card);
+        });
+      }
+
+      // Start New Game & Assign Roles
+      function startNewGame() {
+        const word = els.inputWord.value.trim();
+        const cat = els.inputCategory.value.trim();
+
+        if (!word || !cat) {
+          els.teacherError.textContent = 'Please enter both a Secret Word and a Category before assigning roles.';
+          els.teacherError.classList.add('visible');
+          return;
+        }
+
+        els.teacherError.classList.remove('visible');
+
+        state.secretWord = word;
+        state.category = cat;
+        state.impostorIndex = Math.floor(Math.random() * 5);
+        state.players.forEach((p) => (p.revealed = false));
+
+        // Reset Whiteboard & Game Flow
+        state.phase = 'drawing';
+        state.round = 1;
+        state.turnIndex = 0;
+        state.committedStrokes = [];
+        state.currentStroke = null;
+        state.hasDrawnThisTurn = false;
+        state.isPointerDown = false;
+        state.timerSeconds = 30;
+        state.timerPaused = false;
+        state.votes = [0, 0, 0, 0, 0];
+
+        stopTimerInterval();
+        redrawCanvas();
+
+        els.roleRevealSection.classList.remove('hidden');
+        els.globalLiveDot.classList.remove('hidden');
+        renderRoleCards();
+        renderGlobalView();
+      }
+
+      // Timer Management
+      function stopTimerInterval() {
+        if (state.timerInterval) {
+          clearInterval(state.timerInterval);
+          state.timerInterval = null;
+        }
+      }
+
+      function startTimerInterval() {
+        stopTimerInterval();
+        if (state.phase !== 'drawing' && state.phase !== 'voting') return;
+        if (state.timerPaused || state.activeTab !== 'global') return;
+
+        state.timerInterval = setInterval(() => {
+          if (state.timerPaused) return;
+          state.timerSeconds -= 1;
+          updateTimerDisplay();
+
+          if (state.timerSeconds <= 0) {
+            stopTimerInterval();
+            if (state.phase === 'drawing') {
+              endCurrentTurn();
+            } else if (state.phase === 'voting') {
+              finalizeVotingResults();
+            }
+          }
+        }, 1000);
+      }
+
+      function updateTimerDisplay() {
+        els.hudTimer.textContent = formatTime(state.timerSeconds);
+        const isWarning = state.timerSeconds <= 5 && (state.phase === 'drawing' || state.phase === 'voting');
+        els.hudTimer.classList.toggle('warning', isWarning);
+      }
+
+      // Render Global View Visibility & State
+      function renderGlobalView() {
+        if (state.phase === 'setup') {
+          els.globalEmpty.classList.remove('hidden');
+          els.globalActive.classList.add('hidden');
+          return;
+        }
+
+        els.globalEmpty.classList.add('hidden');
+        els.globalActive.classList.remove('hidden');
+
+        renderGlobalHUD();
+        renderTurnStrip();
+        updateDrawingControls();
+
+        const isVotingOrResults = state.phase === 'voting' || state.phase === 'results';
+        els.workspaceGrid.classList.toggle('with-voting', isVotingOrResults);
+
+        els.drawingToolbar.classList.toggle('hidden', isVotingOrResults);
+        els.drawingBottomBar.classList.toggle('hidden', isVotingOrResults);
+        els.canvas.classList.toggle('locked', isVotingOrResults || state.hasDrawnThisTurn);
+
+        els.votingPanel.classList.toggle('hidden', state.phase !== 'voting');
+        els.resultsPanel.classList.toggle('hidden', state.phase !== 'results');
+
+        if (state.phase === 'voting') {
+          renderVotingList();
+        }
+      }
+
+      function renderGlobalHUD() {
+        const activePlayer = state.players[state.turnIndex];
+
+        if (state.phase === 'drawing') {
+          els.hudRoundPill.textContent = `Round ${state.round} of 2`;
+          els.hudPhaseLabel.textContent = 'Drawing Phase';
+          els.hudTurnCaption.textContent = 'Active Artist';
+          els.hudPlayerDot.style.display = 'inline-block';
+          els.hudPlayerDot.style.background = activePlayer.color;
+          els.hudPlayerDot.style.boxShadow = `0 0 12px ${activePlayer.glow}`;
+          els.hudPlayerName.textContent = activePlayer.name;
+          els.hudPlayerName.style.color = activePlayer.color;
+          els.btnPauseTimer.classList.remove('hidden');
+        } else if (state.phase === 'voting') {
+          els.hudRoundPill.textContent = 'Voting Phase';
+          els.hudPhaseLabel.textContent = 'Drawing Complete';
+          els.hudTurnCaption.textContent = 'Discussion';
+          els.hudPlayerDot.style.display = 'none';
+          els.hudPlayerName.textContent = 'Cast Your Votes!';
+          els.hudPlayerName.style.color = 'var(--text-primary)';
+          els.btnPauseTimer.classList.remove('hidden');
+        } else if (state.phase === 'results') {
+          els.hudRoundPill.textContent = 'Game Over';
+          els.hudPhaseLabel.textContent = 'Results Revealed';
+          els.hudTurnCaption.textContent = 'Case Closed';
+          els.hudPlayerDot.style.display = 'none';
+          els.hudPlayerName.textContent = 'Final Verdict';
+          els.hudPlayerName.style.color = 'var(--text-primary)';
+          els.btnPauseTimer.classList.add('hidden');
+        }
+
+        els.btnPauseTimer.textContent = state.timerPaused ? 'Resume' : 'Pause';
+        updateTimerDisplay();
+      }
+
+      function renderTurnStrip() {
+        els.turnStrip.innerHTML = '';
+        state.players.forEach((player, idx) => {
+          const chip = document.createElement('div');
+          chip.className = 'turn-chip';
+          chip.style.setProperty('--player-color', player.color);
+
+          if (state.phase === 'drawing') {
+            if (idx < state.turnIndex) chip.classList.add('done');
+            if (idx === state.turnIndex) chip.classList.add('current');
+          } else {
+            chip.classList.add('done');
+          }
+
+          chip.innerHTML = `
+            <span class="turn-chip-dot" style="background:${player.color};"></span>
+            <span class="turn-chip-name">${escapeHtml(player.name)}</span>
+          `;
+          els.turnStrip.appendChild(chip);
+        });
+      }
+
+      function updateDrawingControls() {
+        const activePlayer = state.players[state.turnIndex];
+        els.toolbarColorDot.style.background = activePlayer.color;
+        els.toolbarColorDot.style.boxShadow = `0 0 8px ${activePlayer.glow}`;
+        els.toolbarColorLabel.textContent = `${activePlayer.name}'s Color`;
+
+        els.btnUndoStroke.disabled = !state.hasDrawnThisTurn || state.phase !== 'drawing';
+        els.canvas.classList.toggle('locked', state.phase !== 'drawing' || state.hasDrawnThisTurn);
+
+        if (state.hasDrawnThisTurn) {
+          els.strokeStatus.textContent = 'Stroke complete — Undo or End Turn';
+          els.strokeStatus.classList.add('done');
+        } else {
+          els.strokeStatus.textContent = 'Draw 1 continuous line';
+          els.strokeStatus.classList.remove('done');
+        }
+      }
+
+      // Canvas Drawing Engine (Smooth Quadratic Bezier Curves)
+      function drawStroke(stroke) {
+        if (!stroke || stroke.points.length === 0) return;
+
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle = stroke.color;
+        ctx.fillStyle = stroke.color;
+        ctx.lineWidth = stroke.size;
+        ctx.shadowColor = stroke.color;
+        ctx.shadowBlur = Math.max(4, stroke.size * 0.45);
+
+        const pts = stroke.points;
+        if (pts.length === 1) {
+          ctx.beginPath();
+          ctx.arc(pts[0].x, pts[0].y, stroke.size / 2, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.beginPath();
+          ctx.moveTo(pts[0].x, pts[0].y);
+          for (let i = 1; i < pts.length - 1; i++) {
+            const midX = (pts[i].x + pts[i + 1].x) / 2;
+            const midY = (pts[i].y + pts[i + 1].y) / 2;
+            ctx.quadraticCurveTo(pts[i].x, pts[i].y, midX, midY);
+          }
+          const last = pts[pts.length - 1];
+          ctx.lineTo(last.x, last.y);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function redrawCanvas() {
+        ctx.clearRect(0, 0, els.canvas.width, els.canvas.height);
+        for (const stroke of state.committedStrokes) {
+          drawStroke(stroke);
+        }
+        if (state.currentStroke) {
+          drawStroke(state.currentStroke);
+        }
+      }
+
+      function getCanvasCoords(e) {
+        const rect = els.canvas.getBoundingClientRect();
+        return {
+          x: (e.clientX - rect.left) * (els.canvas.width / rect.width),
+          y: (e.clientY - rect.top) * (els.canvas.height / rect.height)
+        };
+      }
+
+      // Single-Line Enforcement Pointer Handlers
+      els.canvas.addEventListener('pointerdown', (e) => {
+        if (state.phase !== 'drawing') return;
+        if (state.hasDrawnThisTurn) return; // Enforce 1 stroke per turn
+        if (e.button !== 0 && e.pointerType === 'mouse') return;
+
+        e.preventDefault();
+        els.canvas.setPointerCapture(e.pointerId);
+        state.isPointerDown = true;
+
+        const player = state.players[state.turnIndex];
+        const pt = getCanvasCoords(e);
+        state.currentStroke = {
+          playerIndex: state.turnIndex,
+          color: player.color,
+          size: state.brushSize,
+          points: [pt]
+        };
+
+        redrawCanvas();
+      });
+
+      els.canvas.addEventListener('pointermove', (e) => {
+        if (!state.isPointerDown || !state.currentStroke) return;
+        const pt = getCanvasCoords(e);
+        const pts = state.currentStroke.points;
+        const prev = pts[pts.length - 1];
+        const dx = pt.x - prev.x;
+        const dy = pt.y - prev.y;
+
+        // Avoid redundant ultra-close points while keeping curves silky smooth
+        if (dx * dx + dy * dy >= 4) {
+          pts.push(pt);
+          redrawCanvas();
+        }
+      });
+
+      function finishActiveStroke(e) {
+        if (!state.isPointerDown) return;
+        state.isPointerDown = false;
+        if (e && els.canvas.hasPointerCapture && els.canvas.hasPointerCapture(e.pointerId)) {
+          try { els.canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+        }
+        state.hasDrawnThisTurn = true;
+        updateDrawingControls();
+        redrawCanvas();
+      }
+
+      els.canvas.addEventListener('pointerup', finishActiveStroke);
+      els.canvas.addEventListener('pointercancel', finishActiveStroke);
+
+      // Undo Current Stroke (Allowed only before ending turn)
+      els.btnUndoStroke.addEventListener('click', () => {
+        if (state.phase !== 'drawing' || !state.hasDrawnThisTurn) return;
+        state.currentStroke = null;
+        state.hasDrawnThisTurn = false;
+        state.isPointerDown = false;
+        updateDrawingControls();
+        redrawCanvas();
+      });
+
+      // End Turn & Pass Control
+      function endCurrentTurn() {
+        if (state.phase !== 'drawing') return;
+
+        // Lock active stroke if user was mid-stroke when timer ran out
+        state.isPointerDown = false;
+        if (state.currentStroke) {
+          state.committedStrokes.push(state.currentStroke);
+          state.currentStroke = null;
+        }
+        state.hasDrawnThisTurn = false;
+        redrawCanvas();
+
+        if (state.turnIndex < 4) {
+          state.turnIndex += 1;
+          resetTurnTimer();
+        } else if (state.round === 1) {
+          state.round = 2;
+          state.turnIndex = 0;
+          resetTurnTimer();
+        } else {
+          // Student 5 finished Round 2 -> Transition to Voting Phase
+          enterVotingPhase();
+          return;
+        }
+
+        renderGlobalView();
+      }
+
+      function resetTurnTimer() {
+        state.timerSeconds = 30;
+        state.timerPaused = false;
+        if (state.activeTab === 'global') {
+          startTimerInterval();
+        }
+      }
+
+      // Voting Phase Logic
+      function enterVotingPhase() {
+        state.phase = 'voting';
+        state.votes = [0, 0, 0, 0, 0];
+        state.timerSeconds = 30;
+        state.timerPaused = false;
+        renderGlobalView();
+        if (state.activeTab === 'global') {
+          startTimerInterval();
+        }
+      }
+
+      function getTotalVotes() {
+        return state.votes.reduce((sum, v) => sum + v, 0);
+      }
+
+      function renderVotingList() {
+        const total = getTotalVotes();
+        els.votingList.innerHTML = '';
+
+        state.players.forEach((player, idx) => {
+          const item = document.createElement('div');
+          item.className = 'vote-card';
+          item.style.setProperty('--player-color', player.color);
+
+          item.innerHTML = `
+            <div class="vote-card-left">
+              <div class="color-badge" style="background:${player.color}; width:24px; height:24px; font-size:0.72rem;">
+                ${idx + 1}
+              </div>
+              <span class="vote-card-name">${escapeHtml(player.name)}</span>
+            </div>
+            <div class="vote-card-controls">
+              <button class="btn vote-minus-btn" type="button" ${state.votes[idx] === 0 ? 'disabled' : ''} title="Remove 1 vote">-</button>
+              <span class="vote-count-badge" style="color:${player.color};">${state.votes[idx]}</span>
+              <button class="btn vote-cast-btn" type="button" ${total >= 5 ? 'disabled' : ''}>Vote</button>
+            </div>
+          `;
+
+          const minusBtn = item.querySelector('.vote-minus-btn');
+          const voteBtn = item.querySelector('.vote-cast-btn');
+
+          minusBtn.addEventListener('click', () => {
+            if (state.votes[idx] > 0) {
+              state.votes[idx] -= 1;
+              renderVotingList();
+            }
+          });
+
+          voteBtn.addEventListener('click', () => {
+            if (getTotalVotes() < 5) {
+              state.votes[idx] += 1;
+              renderVotingList();
+              if (getTotalVotes() === 5) {
+                stopTimerInterval();
+                setTimeout(() => {
+                  if (state.phase === 'voting') finalizeVotingResults();
+                }, 320);
+              }
+            }
+          });
+
+          els.votingList.appendChild(item);
+        });
+
+        els.votesCastLabel.innerHTML = `Votes Cast: <strong>${total} / 5</strong>`;
+      }
+
+      // Dramatic Results Reveal
+      function finalizeVotingResults() {
+        stopTimerInterval();
+        state.phase = 'results';
+
+        const maxVotes = Math.max(...state.votes);
+        const topIndices = [];
+        state.votes.forEach((v, i) => {
+          if (v === maxVotes && maxVotes > 0) topIndices.push(i);
+        });
+
+        const impostor = state.players[state.impostorIndex];
+
+        // Determine Accused label
+        let accusedHtml = '';
+        let artistsCaughtImpostor = false;
+
+        if (topIndices.length === 0) {
+          accusedHtml = `<span style="color:var(--text-muted);">No votes cast</span>`;
+          artistsCaughtImpostor = false;
+        } else if (topIndices.length === 1) {
+          const accused = state.players[topIndices[0]];
+          accusedHtml = `
+            <span class="active-player-dot" style="background:${accused.color}; width:12px; height:12px;"></span>
+            <span>${escapeHtml(accused.name)} (${maxVotes})</span>
+          `;
+          artistsCaughtImpostor = topIndices[0] === state.impostorIndex;
+        } else {
+          // Tie vote
+          const names = topIndices.map((i) => escapeHtml(state.players[i].name)).join(' & ');
+          accusedHtml = `<span style="font-size:0.95rem;">Tie: ${names}</span>`;
+          artistsCaughtImpostor = false;
+        }
+
+        if (artistsCaughtImpostor) {
+          els.verdictTag.className = 'verdict-tag artists-win';
+          els.verdictTag.textContent = 'Artists Win';
+          els.verdictHeadline.textContent = 'The Impostor Was Caught!';
+          els.verdictSubtext.textContent = `${impostor.name} couldn't blend in with the secret drawing.`;
+        } else {
+          els.verdictTag.className = 'verdict-tag impostor-wins';
+          els.verdictTag.textContent = 'Impostor Wins';
+          els.verdictHeadline.textContent = `${impostor.name} Got Away!`;
+          els.verdictSubtext.textContent = topIndices.length > 1
+            ? 'A split vote allowed the Fake Artist to escape.'
+            : 'The class failed to identify the true Fake Artist.';
+        }
+
+        els.revealAccused.innerHTML = accusedHtml;
+        els.revealImpostor.innerHTML = `
+          <span class="active-player-dot" style="background:${impostor.color}; width:12px; height:12px;"></span>
+          <span style="color:${impostor.color};">${escapeHtml(impostor.name)}</span>
+        `;
+        els.revealWord.textContent = state.secretWord;
+        els.revealCategory.textContent = state.category;
+
+        renderGlobalView();
+      }
+
+      // Play Again (Reset Board & Return to Teacher Interface)
+      function playAgain() {
+        stopTimerInterval();
+        state.phase = 'setup';
+        state.round = 1;
+        state.turnIndex = 0;
+        state.committedStrokes = [];
+        state.currentStroke = null;
+        state.hasDrawnThisTurn = false;
+        state.isPointerDown = false;
+        state.votes = [0, 0, 0, 0, 0];
+        state.impostorIndex = null;
+        state.players.forEach((p) => (p.revealed = false));
+
+        redrawCanvas();
+        els.roleRevealSection.classList.add('hidden');
+        els.globalLiveDot.classList.add('hidden');
+        els.inputWord.value = '';
+        els.inputCategory.value = '';
+
+        switchTab('teacher');
+      }
+
+      // Event Listeners
+      els.tabTeacher.addEventListener('click', () => switchTab('teacher'));
+      els.tabGlobal.addEventListener('click', () => switchTab('global'));
+      els.btnBackToTeacher.addEventListener('click', () => switchTab('teacher'));
+
+      els.btnAssignRoles.addEventListener('click', startNewGame);
+
+      els.btnHideAllRoles.addEventListener('click', () => {
+        state.players.forEach((p) => (p.revealed = false));
+        renderRoleCards();
+      });
+
+      els.btnGoGlobal.addEventListener('click', () => switchTab('global'));
+
+      els.btnSamplePrompt.addEventListener('click', () => {
+        const pick = SAMPLE_PROMPTS[Math.floor(Math.random() * SAMPLE_PROMPTS.length)];
+        els.inputWord.value = pick.word;
+        els.inputCategory.value = pick.category;
+        els.teacherError.classList.remove('visible');
+      });
+
+      function setupInputMaskToggle(inputEl, btnEl) {
+        btnEl.addEventListener('click', () => {
+          const isPassword = inputEl.type === 'password';
+          inputEl.type = isPassword ? 'text' : 'password';
+          btnEl.textContent = isPassword ? 'Hide' : 'Show';
+        });
+      }
+      setupInputMaskToggle(els.inputWord, els.toggleWordVis);
+      setupInputMaskToggle(els.inputCategory, els.toggleCatVis);
+
+      els.brushBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          els.brushBtns.forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          state.brushSize = Number(btn.dataset.size);
+        });
+      });
+
+      els.btnEndTurn.addEventListener('click', endCurrentTurn);
+
+      els.btnPauseTimer.addEventListener('click', () => {
+        state.timerPaused = !state.timerPaused;
+        if (state.timerPaused) {
+          stopTimerInterval();
+        } else {
+          startTimerInterval();
+        }
+        renderGlobalHUD();
+      });
+
+      els.btnRevealNow.addEventListener('click', finalizeVotingResults);
+      els.btnPlayAgain.addEventListener('click', playAgain);
+
+      // Initialize UI
+      renderRoster();
+    })();
+  </script>
+</body>
+</html>
